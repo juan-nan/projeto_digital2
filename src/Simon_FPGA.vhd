@@ -1,6 +1,6 @@
 -- Top-level para sintese no FPGA (EP3C25F324C6)
 --
--- O nucleo Simon tem 259 portas e o dispositivo tem 216 pinos de I/O.
+-- O nucleo Simon tem 260 portas e o dispositivo tem 215 pinos de I/O de usuario.
 -- Este top carrega key e plaintext em palavras de 32 bits e le o
 -- ciphertext em duas metades, ficando com 73 pinos.
 --

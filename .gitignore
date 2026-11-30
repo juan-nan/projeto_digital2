@@ -1,0 +1,11 @@
+# Arquivos gerados pelo Quartus e ModelSim
+quartus/db/
+quartus/incremental_db/
+quartus/output_files/
+quartus/simulation/
+quartus/*.qws
+sim/work/
+sim/transcript
+sim/*.wlf
+golden/simon_golden
+golden/*.exe

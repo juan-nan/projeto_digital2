@@ -2,7 +2,7 @@
 -- Fluxo: modelo C (golden/simon_golden.c) -> golden_vectors.txt -> este testbench -> DUT
 -- Para cada vetor: aplica key e plaintext, pulsa start, espera 45 ciclos,
 -- confere done e compara ciphertext com o valor de referencia (APROVADO / REPROVADO).
--- Vetores: 0 vetor oficial (Beaulieu et al., 2013); 1 plaintext zero; 2 chave zero; 3 chave e plaintext zero; 4 tudo em um; 5 alternado AAAA/5555; 6 alternado 5555/AAAA; 7 aleatorio 1; 8 aleatorio 2; 9 aleatorio 3
+-- Vetores: 0 vetor oficial (Beaulieu et al., 2013); 1 plaintext zero; 2 chave zero; 3 chave e plaintext zero; 4 tudo em um; 5 alternado AAAA/5555; 6 alternado 5555/AAAA; 7 aleatorio 1; 8 aleatorio 2; 9 aleatorio 3; 10 chave zero e plaintext em um; 11 chave em um e plaintext zero
 
 library ieee;
 use ieee.std_logic_1164.all;
@@ -14,7 +14,7 @@ end entity;
 architecture sim of tb_Simon_FPGA is
 
 constant CLK_PERIOD : time := 10 ns;
-constant NUM_VEC    : natural := 10;
+constant NUM_VEC    : natural := 12;
 
 type key_array  is array (0 to NUM_VEC-1) of std_logic_vector(127 downto 0);
 type data_array is array (0 to NUM_VEC-1) of std_logic_vector(63 downto 0);
@@ -30,7 +30,9 @@ constant KEYS : key_array :=
 		6 => x"55555555555555555555555555555555",
 		7 => x"75432777CD305E6A25DBFAC14B5C952C",
 		8 => x"EA0F8185F2D08520A63075FF81CF8B52",
-		9 => x"436C41A334003AA6B20611CD6EDA88C8"
+		9 => x"436C41A334003AA6B20611CD6EDA88C8",
+		10 => x"00000000000000000000000000000000",
+		11 => x"FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF"
 	);
 
 constant PLAINTEXTS : data_array :=
@@ -44,7 +46,9 @@ constant PLAINTEXTS : data_array :=
 		6 => x"AAAAAAAAAAAAAAAA",
 		7 => x"84DE0E9BE2AA733E",
 		8 => x"207DB28967549A54",
-		9 => x"4B8F9587E27C553A"
+		9 => x"4B8F9587E27C553A",
+		10 => x"FFFFFFFFFFFFFFFF",
+		11 => x"0000000000000000"
 	);
 
 constant CIPHERTEXTS : data_array :=
@@ -58,7 +62,9 @@ constant CIPHERTEXTS : data_array :=
 		6 => x"D070CA5ACC69BB04",
 		7 => x"647033A4BF8A14EB",
 		8 => x"5699A73B69BAF25E",
-		9 => x"5EC2DD80B37B30AC"
+		9 => x"5EC2DD80B37B30AC",
+		10 => x"CCC468FD2553CACB",
+		11 => x"86274BB182BC77E6"
 	);
 
 signal clk			: std_logic := '0';

@@ -21,6 +21,6 @@ set_global_assignment -name SDC_FILE setclock.sdc
 set_global_assignment -name EDA_SIMULATION_TOOL "ModelSim-Altera (VHDL)"
 set_global_assignment -name EDA_OUTPUT_DATA_FORMAT VHDL -section_id eda_simulation
 
-# O nucleo Simon tem 259 portas e o EP3C25F324C6 tem 216 pinos de I/O.
+# O nucleo Simon tem 260 portas e o EP3C25F324C6 tem 215 pinos de I/O de usuario.
 # Pinos virtuais exigem licenca paga (nao funcionam na Web Edition), entao o
 # top-level de sintese e o Simon_FPGA, que carrega os dados em palavras de 32 bits.

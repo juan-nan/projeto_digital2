@@ -10,7 +10,7 @@ end entity;
 
 architecture sim of tb_Simon_Round is
 
-constant NUM_VEC : natural := 10;
+constant NUM_VEC : natural := 12;
 
 type data_array is array (0 to NUM_VEC-1) of std_logic_vector(63 downto 0);
 type word_array is array (0 to NUM_VEC-1) of std_logic_vector(31 downto 0);
@@ -26,7 +26,9 @@ constant ENTRADAS : data_array :=
 		6 => x"AAAAAAAAAAAAAAAA",
 		7 => x"84DE0E9BE2AA733E",
 		8 => x"207DB28967549A54",
-		9 => x"4B8F9587E27C553A"
+		9 => x"4B8F9587E27C553A",
+		10 => x"FFFFFFFFFFFFFFFF",
+		11 => x"0000000000000000"
 	);
 
 constant ROUND_KEYS : word_array :=
@@ -40,7 +42,9 @@ constant ROUND_KEYS : word_array :=
 		6 => x"55555555",
 		7 => x"4B5C952C",
 		8 => x"81CF8B52",
-		9 => x"6EDA88C8"
+		9 => x"6EDA88C8",
+		10 => x"00000000",
+		11 => x"FFFFFFFF"
 	);
 
 constant SAIDAS : data_array :=
@@ -54,7 +58,9 @@ constant SAIDAS : data_array :=
 		6 => x"55555555AAAAAAAA",
 		7 => x"B282C57884DE0E9B",
 		8 => x"27DFDA22207DB289",
-		9 => x"258D88E54B8F9587"
+		9 => x"258D88E54B8F9587",
+		10 => x"FFFFFFFFFFFFFFFF",
+		11 => x"FFFFFFFF00000000"
 	);
 
 signal x_in, y_in, k_in, x_out, y_out : std_logic_vector(31 downto 0) := (others => '0');

@@ -59,7 +59,7 @@ void simon64_128_encrypt(uint32_t *x, uint32_t *y, simon64_128_key_t key){
 
 /* ---------------- gerador de vetores ---------------- */
 
-#define NV 10
+#define NV 12
 int main(void){
     /* k3 k2 k1 k0 | x y */
     uint32_t v[NV][6] = {
@@ -81,6 +81,10 @@ int main(void){
         {0x75432777u, 0xCD305E6Au, 0x25DBFAC1u, 0x4B5C952Cu, 0x84DE0E9Bu, 0xE2AA733Eu},
         {0xEA0F8185u, 0xF2D08520u, 0xA63075FFu, 0x81CF8B52u, 0x207DB289u, 0x67549A54u},
         {0x436C41A3u, 0x34003AA6u, 0xB20611CDu, 0x6EDA88C8u, 0x4B8F9587u, 0xE27C553Au},
+        /* 10: chave zero, plaintext tudo em um (SIMON_ZERO_KEY_ONE_PLAIN do professor) */
+        {0x00000000u, 0x00000000u, 0x00000000u, 0x00000000u, 0xFFFFFFFFu, 0xFFFFFFFFu},
+        /* 11: chave tudo em um, plaintext zero (SIMON_ONE_KEY_ZERO_PLAIN do professor) */
+        {0xFFFFFFFFu, 0xFFFFFFFFu, 0xFFFFFFFFu, 0xFFFFFFFFu, 0x00000000u, 0x00000000u},
     };
 
     FILE *r1 = fopen("round1_vectors.txt", "w");
