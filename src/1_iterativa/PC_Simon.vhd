@@ -1,7 +1,8 @@
 -- Parte de Controle (PC) do SIMON-64/128 - FSM de Moore
 --
 -- S_IDLE  : espera start = '1'
--- S_LOAD  : carrega plaintext e key nos registradores e zera o contador
+-- S_LOAD  : zera o contador de rodadas
+--           (chave e plaintext ja foram gravados antes do start)
 -- S_ROUND : executa uma rodada por ciclo (44 ciclos); sai quando last = '1'
 -- S_DONE  : done = '1' por um ciclo (ciphertext valido) e volta para S_IDLE
 
@@ -16,7 +17,6 @@ entity PC_Simon is
 		reset		: in std_logic;
 		start		: in std_logic;
 		last		: in std_logic;
-		Ctrl_load	: out std_logic;
 		En_regs		: out std_logic;
 		Clr_cnt		: out std_logic;
 		En_cnt		: out std_logic;
@@ -65,25 +65,21 @@ begin
 	begin
 		case state is
 			when S_IDLE =>
-				Ctrl_load <= '0';
 				En_regs   <= '0';
 				Clr_cnt   <= '0';
 				En_cnt    <= '0';
 				done      <= '0';
 			when S_LOAD =>
-				Ctrl_load <= '1';
-				En_regs   <= '1';
+				En_regs   <= '0';
 				Clr_cnt   <= '1';
 				En_cnt    <= '0';
 				done      <= '0';
 			when S_ROUND =>
-				Ctrl_load <= '0';
 				En_regs   <= '1';
 				Clr_cnt   <= '0';
 				En_cnt    <= '1';
 				done      <= '0';
 			when S_DONE =>
-				Ctrl_load <= '0';
 				En_regs   <= '0';
 				Clr_cnt   <= '0';
 				En_cnt    <= '0';

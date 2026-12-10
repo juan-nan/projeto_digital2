@@ -4,7 +4,7 @@
 
 ## 1. Número de ciclos
 
-A FSM passa por `S_LOAD` (1 ciclo, carrega plaintext e chave) e depois fica 44 ciclos em `S_ROUND`, um por rodada.
+A FSM passa por `S_LOAD` (1 ciclo, zera o contador; chave e plaintext já foram gravados antes do `start`) e depois fica 44 ciclos em `S_ROUND`, um por rodada.
 
 **Expectativa: 45 ciclos por bloco de 64 bits.** O `done` sobe 45 ciclos depois da borda em que `start` é lido.
 
@@ -51,20 +51,15 @@ Por exemplo, a 150 MHz isso dá cerca de 26,7 MB/s.
 
 ## 6. Comparação com o resultado do Quartus
 
-Dados do Quartus II 13.0 Web Edition (build 156), EP3C25F324C6, modelo Slow 1200mV 85C.
+Versão com chave e plaintext carregados por um barramento de 32 bits direto nos registradores da PO (top `Simon`, 104 pinos), compilada em 09/12/2026.
 
 | Métrica | Expectativa | Obtido | Comentário |
 |---|---|---|---|
-| Ciclos por bloco | 45 | 45 (simulação) | Confirmado |
-| Registradores do núcleo | 200 a 202 | 202 | O Quartus codificou a FSM em one-hot (4 registradores) |
-| Funções combinacionais do núcleo | 250 a 350 | 272 | Dentro da faixa |
-| Fmax | 150 a 250 MHz | **168,21 MHz** | Dentro da faixa, perto do limite inferior |
-| Latência | 45 × período | 45 × 5,94 ns ≈ **267,5 ns** | |
-| Throughput | 8 × Fmax / 45 | 8 × 168,21 MHz / 45 ≈ **29,9 MB/s** | |
-| Potência estimada | — | a medir (PowerPlay) | Pendente |
-
-**Observações:**
-
-- Os números do núcleo (272 funções combinacionais e 202 registradores) vêm da síntese com o top `Simon`, no relatório Analysis & Synthesis.
-- A compilação completa (fitter e TimeQuest) foi feita com o top `Simon_FPGA`, porque o `Simon` tem 260 portas e o dispositivo tem 215 pinos de I/O de usuário. O `Simon_FPGA` acrescenta 192 registradores de entrada e um mux de saída. No total ficaram 534 elementos lógicos, 394 registradores e 73 pinos.
-- O TimeQuest acusa slack negativo contra a meta de 250 MHz do `setclock.sdc`. Os piores caminhos vão dos registradores RegX/RegY até os pinos `data_out`, ou seja, são de saída e não da lógica da rodada. O Fmax registrador–registrador é o valor da tabela.
+| Ciclos por bloco | 45 | 45 (simulação) | Confirmado (sem contar os 6 ciclos de carga) |
+| Registradores | 200 a 202 | 202 | Confirmado: x, y, k0..k3, contador e estado |
+| Elementos lógicos | 250 a 350 | 379 | Um pouco acima: o decodificador de endereço e os muxes de carga ocupam lógica |
+| Pinos | 104 | 104 | Confirmado |
+| Fmax | 150 a 250 MHz | 205,47 MHz | Dentro da faixa |
+| Latência | 45 × período | 219,0 ns | |
+| Throughput | 8 × Fmax / 45 | 292,2 Mbit/s (36,5 MB/s) | |
+| Potência estimada | — | 199,17 mW | Confiança baixa (taxa de chaveamento padrão); 89,86 mW são dos pinos de I/O |

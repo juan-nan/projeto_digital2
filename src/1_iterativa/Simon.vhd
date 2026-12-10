@@ -2,8 +2,14 @@
 --
 -- key       = k3 & k2 & k1 & k0   (master_key[127:0])
 -- plaintext = x & y               (x = bits 63..32, y = bits 31..0)
--- Uso: aplicar plaintext e key, pulsar start por 1 ciclo,
---      esperar done = '1'; nesse ciclo ciphertext e valido (e permanece).
+-- Uso: 1) gravar chave e plaintext em 6 palavras de 32 bits, uma por ciclo
+--         (escreve = '1', palavra em dado, registrador em endereco):
+--         000 -> k0, 001 -> k1, 010 -> k2, 011 -> k3, 100 -> y, 101 -> x;
+--      2) pulsar start por 1 ciclo;
+--      3) esperar done = '1'; nesse ciclo ciphertext e valido (e permanece).
+-- A chave e o texto mudam durante as rodadas: gravar de novo antes de cada bloco.
+-- Com a entrada por um barramento de 32 bits o top fica com 104 pinos
+-- (o dispositivo EP3C25F324C6 tem 215 pinos de I/O de usuario).
 
 library ieee;
 use ieee.std_logic_1164.all;
@@ -15,8 +21,9 @@ entity Simon is
 		clk			: in std_logic;
 		reset		: in std_logic;
 		start		: in std_logic;
-		plaintext	: in std_logic_vector(63 downto 0);
-		key			: in std_logic_vector(127 downto 0);
+		escreve		: in std_logic;
+		endereco	: in std_logic_vector(2 downto 0);
+		dado		: in std_logic_vector(31 downto 0);
 		ciphertext	: out std_logic_vector(63 downto 0);
 		done		: out std_logic
 	);
@@ -25,7 +32,7 @@ end entity;
 
 architecture rtl of Simon is
 
-signal ctrl_load, en_regs, clr_cnt, en_cnt, last : std_logic;
+signal en_regs, clr_cnt, en_cnt, last : std_logic;
 
 
 component PC_Simon is
@@ -36,7 +43,6 @@ component PC_Simon is
 		reset		: in std_logic;
 		start		: in std_logic;
 		last		: in std_logic;
-		Ctrl_load	: out std_logic;
 		En_regs		: out std_logic;
 		Clr_cnt		: out std_logic;
 		En_cnt		: out std_logic;
@@ -51,9 +57,9 @@ component PO_Simon is
 	port
 	(
 		clk			: in std_logic;
-		plaintext	: in std_logic_vector(63 downto 0);
-		key			: in std_logic_vector(127 downto 0);
-		Ctrl_load	: in std_logic;
+		escreve		: in std_logic;
+		endereco	: in std_logic_vector(2 downto 0);
+		dado		: in std_logic_vector(31 downto 0);
 		En_regs		: in std_logic;
 		Clr_cnt		: in std_logic;
 		En_cnt		: in std_logic;
@@ -68,12 +74,12 @@ begin
 
 PC:		PC_Simon
 			port map (clk => clk, reset => reset, start => start, last => last,
-					  Ctrl_load => ctrl_load, En_regs => en_regs, Clr_cnt => clr_cnt,
+					  En_regs => en_regs, Clr_cnt => clr_cnt,
 					  En_cnt => en_cnt, done => done);
 
 PO:		PO_Simon
-			port map (clk => clk, plaintext => plaintext, key => key,
-					  Ctrl_load => ctrl_load, En_regs => en_regs, Clr_cnt => clr_cnt,
+			port map (clk => clk, escreve => escreve, endereco => endereco, dado => dado,
+					  En_regs => en_regs, Clr_cnt => clr_cnt,
 					  En_cnt => en_cnt, last => last, ciphertext => ciphertext);
 
 end rtl;

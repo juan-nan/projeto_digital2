@@ -1,6 +1,7 @@
 -- Testbench funcional do SIMON-64/128 (arquitetura iterativa)
 -- Fluxo: modelo C (golden/simon_golden.c) -> golden_vectors.txt -> este testbench -> DUT
--- Para cada vetor: aplica key e plaintext, pulsa start, espera 45 ciclos,
+-- Para cada vetor: grava chave e plaintext em 6 palavras de 32 bits
+-- (escreve/endereco/dado), pulsa start, espera 45 ciclos,
 -- confere done e compara ciphertext com o valor de referencia (APROVADO / REPROVADO).
 -- Vetores: 0 vetor oficial (Beaulieu et al., 2013); 1 plaintext zero; 2 chave zero; 3 chave e plaintext zero; 4 tudo em um; 5 alternado AAAA/5555; 6 alternado 5555/AAAA; 7 aleatorio 1; 8 aleatorio 2; 9 aleatorio 3; 10 chave zero e plaintext em um; 11 chave em um e plaintext zero
 
@@ -70,8 +71,9 @@ constant CIPHERTEXTS : data_array :=
 signal clk			: std_logic := '0';
 signal reset		: std_logic := '1';
 signal start		: std_logic := '0';
-signal plaintext	: std_logic_vector(63 downto 0)  := (others => '0');
-signal key			: std_logic_vector(127 downto 0) := (others => '0');
+signal escreve		: std_logic := '0';
+signal endereco		: std_logic_vector(2 downto 0)  := (others => '0');
+signal dado			: std_logic_vector(31 downto 0) := (others => '0');
 signal ciphertext	: std_logic_vector(63 downto 0);
 signal done			: std_logic;
 
@@ -83,8 +85,9 @@ component Simon is
 		clk			: in std_logic;
 		reset		: in std_logic;
 		start		: in std_logic;
-		plaintext	: in std_logic_vector(63 downto 0);
-		key			: in std_logic_vector(127 downto 0);
+		escreve		: in std_logic;
+		endereco	: in std_logic_vector(2 downto 0);
+		dado		: in std_logic_vector(31 downto 0);
 		ciphertext	: out std_logic_vector(63 downto 0);
 		done		: out std_logic
 	);
@@ -95,8 +98,8 @@ end component;
 begin
 
 DUT:	Simon
-			port map (clk => clk, reset => reset, start => start, plaintext => plaintext,
-					  key => key, ciphertext => ciphertext, done => done);
+			port map (clk => clk, reset => reset, start => start,
+					  escreve => escreve, endereco => endereco, dado => dado, ciphertext => ciphertext, done => done);
 
 	-- gerador de clock (periodo de 10 ns)
 	clk_process : process
@@ -117,9 +120,24 @@ DUT:	Simon
 		wait until rising_edge(clk);
 
 		for i in 0 to NUM_VEC-1 loop
-			-- aplica a entrada e pulsa start por 1 ciclo
-			key       <= KEYS(i);
-			plaintext <= PLAINTEXTS(i);
+			-- grava a chave: k0, k1, k2, k3 (enderecos 000 a 011)
+			escreve <= '1';
+			for w in 0 to 3 loop
+				endereco <= std_logic_vector(to_unsigned(w, 3));
+				dado     <= KEYS(i)(32*w+31 downto 32*w);
+				wait until rising_edge(clk);
+			end loop;
+
+			-- grava o plaintext: y (endereco 100) e x (endereco 101)
+			endereco <= "100";
+			dado     <= PLAINTEXTS(i)(31 downto 0);
+			wait until rising_edge(clk);
+			endereco <= "101";
+			dado     <= PLAINTEXTS(i)(63 downto 32);
+			wait until rising_edge(clk);
+			escreve <= '0';
+
+			-- pulsa start por 1 ciclo
 			start     <= '1';
 			wait until rising_edge(clk);
 			start     <= '0';
