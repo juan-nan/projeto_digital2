@@ -1,0 +1,12 @@
+PowerPlay Power Analyzer Status : Successful - Wed Dec 09 23:37:04 2026
+Quartus II 64-Bit Version : 13.0.0 Build 156 04/24/2013 SJ Web Edition
+Revision Name : Simon_Pipeline
+Top-level Entity Name : Simon_Pipeline
+Family : Cyclone III
+Device : EP3C25F324C6
+Power Models : Final
+Total Thermal Power Dissipation : 344.22 mW
+Core Dynamic Thermal Power Dissipation : 162.50 mW
+Core Static Thermal Power Dissipation : 82.05 mW
+I/O Thermal Power Dissipation : 99.67 mW
+Power Estimation Confidence : Low: user provided insufficient toggle rate data
