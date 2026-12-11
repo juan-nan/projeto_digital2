@@ -1,0 +1,16 @@
+Fitter Status : Successful - Wed Dec 09 23:36:02 2026
+Quartus II 64-Bit Version : 13.0.0 Build 156 04/24/2013 SJ Web Edition
+Revision Name : Simon_Pipeline
+Top-level Entity Name : Simon_Pipeline
+Family : Cyclone III
+Device : EP3C25F324C6
+Timing Models : Final
+Total logic elements : 8,348 / 24,624 ( 34 % )
+    Total combinational functions : 4,957 / 24,624 ( 20 % )
+    Dedicated logic registers : 7,920 / 24,624 ( 32 % )
+Total registers : 7985
+Total pins : 168 / 216 ( 78 % )
+Total virtual pins : 0
+Total memory bits : 256 / 608,256 ( < 1 % )
+Embedded Multiplier 9-bit elements : 0 / 132 ( 0 % )
+Total PLLs : 0 / 4 ( 0 % )
