@@ -4,10 +4,23 @@
 
 | Arquitetura | Pasta | Situação |
 |---|---|---|
-| 1. Iterativa | `1_iterativa` | pronta e validada (12 de 12 vetores) |
-| 2. Desenrolada parcial (4 rodadas por ciclo) | `2_desenrolada_parcial` | a fazer |
-| 3. Desenrolada total | `3_desenrolada_total` | a fazer |
-| 4. Pipeline | `4_pipeline` | a fazer |
+| 1. Iterativa | `1_iterativa` | implementada, validada (12 de 12) e sintetizada |
+| 2. Desenrolada parcial (4 rodadas por ciclo) | `2_desenrolada_parcial` | implementada, validada (12 de 12) e sintetizada |
+| 3. Desenrolada total | `3_desenrolada_total` | implementada, validada (12 de 12) e sintetizada |
+| 4. Pipeline | `4_pipeline` | implementada, validada (15 de 15 saídas) e sintetizada |
+
+## Resultados (Quartus, Slow 1200mV 85C)
+
+| | Iterativa | Desenrolada parcial | Desenrolada total | Pipeline |
+|---|---|---|---|---|
+| Elementos lógicos | 379 | 871 | 6.848 | 8.348 |
+| Registradores | 202 | 200 | 195 | 7.920 |
+| Fmax (MHz) | 205,47 | 136,15 | 17,55 | 204,25 |
+| Latência (ns) | 219,0 | 88,1 | 57,0 | 215,4 |
+| Throughput (Mbit/s) | 292,2 | 726,1 | 1.123,2 | 13.072,0 |
+| Potência (mW) | 199,17 | 225,54 | 206,38 | 344,22 |
+
+Tabela completa, contas e análise em `resultados/comparacao.md`.
 
 ## Arquivos
 
@@ -18,23 +31,31 @@ Cada arquitetura tem uma subpasta com o mesmo nome em `src/`, `tb/`, `sim/`, `qu
   - `Contador.vhd`: contador de rodadas.
   - `Simon_Round.vhd`: uma rodada da cifra (combinacional).
   - `Simon_KeyExp.vhd`: geração da próxima subchave (combinacional).
+  - `Simon_Etapa.vhd`: uma rodada completa (rodada + expansão de chave), repetida nas arquiteturas 2, 3 e 4.
+  - `RegBit.vhd`: registrador de 1 bit com reset (bit de "válido" do pipeline).
 - `src/1_iterativa/`:
   - `PO_Simon.vhd`: parte operativa.
   - `PC_Simon.vhd`: parte de controle (FSM de Moore).
   - `Simon.vhd`: top-level (PC + PO), usado na simulação e no Quartus.
+- `src/2_desenrolada_parcial/`: `PO_Parcial.vhd`, `PC_Parcial.vhd`, `Simon_Parcial.vhd` (4 rodadas por ciclo, 12 ciclos por bloco).
+- `src/3_desenrolada_total/`: `PO_Total.vhd`, `PC_Total.vhd`, `Simon_Total.vhd` (44 rodadas sem registradores entre elas, 1 ciclo de cálculo).
+- `src/4_pipeline/`: `Simon_Pipeline.vhd` (44 estágios com registrador; 1 bloco por ciclo depois de 44 ciclos de latência; 168 pinos).
 - `tb/`: testbenches.
   - `tb_Simon_Round.vhd`: uma rodada (vale para todas as arquiteturas).
   - `1_iterativa/tb_Simon.vhd`: cifra completa.
+  - `2_desenrolada_parcial/tb_Simon_Parcial.vhd`, `3_desenrolada_total/tb_Simon_Total.vhd`: mesmos 12 vetores.
+  - `4_pipeline/tb_Simon_Pipeline.vhd`: os 12 vetores entrando um atrás do outro e mais 3 blocos com chave zero em ciclos seguidos (15 saídas).
 - `golden/`: modelo C do Apêndice B (`simon_golden.c`) e os vetores gerados.
 - `sim/`: scripts do ModelSim (`.do`).
 - `quartus/`: projetos do Quartus (`.qpf`, `.qsf`, `setclock.sdc`).
-- `resultados/`: resumos dos relatórios do Quartus (área, timing, potência).
+- `resultados/`: resumos dos relatórios do Quartus de cada arquitetura (`resumo.md` + arquivos `.summary`) e a comparação entre elas (`comparacao.md`).
 - `docs/`: diagramas RTL e expectativas.
   - `RTL_1_Simon_Round.png`: rodada.
   - `RTL_2_Simon_KeyExp.png`: expansão de chave.
   - `RTL_3_PO_Simon.png`: parte operativa da iterativa.
   - `RTL_4_PC_Simon.png`: parte de controle da iterativa e ligação PC + PO.
   - `expectativas_iterativa.md`: ciclos, Fmax, recursos, latência e throughput, comparados com o Quartus.
+  - `expectativas_arquiteturas.md`: hipóteses das arquiteturas 2, 3 e 4, escritas antes da síntese.
 
 ## Funcionamento
 
@@ -70,10 +91,13 @@ Os registradores mudam durante as rodadas, então chave e plaintext precisam ser
 
 ## Simulação (ModelSim)
 
-No ModelSim, `File > Change Directory`. Para a rodada, escolha a pasta `sim` e rode `do run_tb_Simon_Round.do`. Para a cifra completa, escolha `sim/1_iterativa` e rode:
+No ModelSim, `File > Change Directory`. Para a rodada, escolha a pasta `sim` e rode `do run_tb_Simon_Round.do`. Para cada arquitetura, escolha a pasta dela em `sim/` e rode o script que está lá:
 
 ```
-do run_tb_Simon.do
+do run_tb_Simon.do            (sim/1_iterativa)
+do run_tb_Simon_Parcial.do    (sim/2_desenrolada_parcial)
+do run_tb_Simon_Total.do      (sim/3_desenrolada_total)
+do run_tb_Simon_Pipeline.do   (sim/4_pipeline)
 ```
 
 Cada vetor aparece como APROVADO ou REPROVADO. Os 2 testbenches aprovam **12 de 12 vetores**:
