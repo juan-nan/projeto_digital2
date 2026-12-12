@@ -49,11 +49,16 @@ Cada arquitetura tem uma subpasta com o mesmo nome em `src/`, `tb/`, `sim/`, `qu
 - `sim/`: scripts do ModelSim (`.do`).
 - `quartus/`: projetos do Quartus (`.qpf`, `.qsf`, `setclock.sdc`).
 - `resultados/`: resumos dos relatórios do Quartus de cada arquitetura (`resumo.md` + arquivos `.summary`) e a comparação entre elas (`comparacao.md`).
-- `docs/`: diagramas RTL e expectativas.
-  - `RTL_1_Simon_Round.png`: rodada.
-  - `RTL_2_Simon_KeyExp.png`: expansão de chave.
-  - `RTL_3_PO_Simon.png`: parte operativa da iterativa.
-  - `RTL_4_PC_Simon.png`: parte de controle da iterativa e ligação PC + PO.
+- `docs/`: diagramas RTL (feitos no draw.io) e expectativas.
+  - `Simon_Round.drawio`: rodada.
+  - `Simon_KeyExp.drawio`: expansão de chave.
+  - `Simon_Etapa.drawio`: etapa (rodada + expansão de chave + deslocamento da janela de chave), usada nas arquiteturas 2, 3 e 4.
+  - `PO_Simon.drawio`: parte operativa da iterativa.
+  - `PC_Simon.drawio`: parte de controle da iterativa e ligação PC + PO (a desenrolada parcial usa a mesma máquina de estados).
+  - `PO_Parcial.drawio`: parte operativa da desenrolada parcial (4 etapas por ciclo).
+  - `Simon_Total.drawio`: desenrolada total (44 etapas sem registradores entre elas).
+  - `Simon_Pipeline.drawio`: pipeline (44 estágios com registradores e bit de válido).
+  - `Simon_todos_os_diagramas.drawio`: todos os diagramas acima em um só arquivo, uma página por diagrama.
   - `expectativas_iterativa.md`: ciclos, Fmax, recursos, latência e throughput, comparados com o Quartus.
   - `expectativas_arquiteturas.md`: hipóteses das arquiteturas 2, 3 e 4, escritas antes da síntese.
 
@@ -100,7 +105,7 @@ do run_tb_Simon_Total.do      (sim/3_desenrolada_total)
 do run_tb_Simon_Pipeline.do   (sim/4_pipeline)
 ```
 
-Cada vetor aparece como APROVADO ou REPROVADO. Os 2 testbenches aprovam **12 de 12 vetores**:
+Cada vetor aparece como APROVADO ou REPROVADO. Os testbenches da iterativa e das duas desenroladas aprovam **12 de 12 vetores**, e o do pipeline aprova **15 de 15 saídas** (os mesmos 12 vetores e mais 3 blocos seguidos). Os 12 vetores são:
 
 | # | Vetor | Nome no framework do professor |
 |---|---|---|
